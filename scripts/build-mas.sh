@@ -45,7 +45,12 @@ echo "--- checks"
 echo "version: $(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Contents/Info.plist") build $(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Contents/Info.plist")"
 echo "category: $(/usr/libexec/PlistBuddy -c 'Print :LSApplicationCategoryType' "$APP/Contents/Info.plist")"
 ls "$APP/Contents/embedded.provisionprofile" >/dev/null && echo "profile: embedded"
-codesign -d --entitlements - --xml "$APP" 2>/dev/null | plutil -p - | grep -E "sandbox|network|user-selected|application-identifier|team-identifier"
+ENT=$(codesign -d --entitlements - --xml "$APP" 2>/dev/null | plutil -p -)
+echo "$ENT" | grep -E "sandbox|network|user-selected|application-identifier|team-identifier"
+# A sandboxed Tauri window draws nothing without network.client.
+for KEY in com.apple.security.app-sandbox com.apple.security.network.client com.apple.security.files.user-selected.read-write; do
+  echo "$ENT" | grep -q "\"$KEY\" => 1" || { echo "MISSING ENTITLEMENT $KEY"; exit 1; }
+done
 if xattr -lr "$APP" | grep -q quarantine; then echo "quarantine flag still on the app"; exit 1; fi
 
 xcrun productbuild --sign "$PKG_SIGN" --component "$APP" /Applications "$PKG"

@@ -11,6 +11,11 @@
     <key>com.apple.security.files.user-selected.read-write</key>
     <true/>
 
+    <!-- Without this a sandboxed Tauri window draws nothing, and the App Store
+         cannot be asked about the trial and the purchase. -->
+    <key>com.apple.security.network.client</key>
+    <true/>
+
     <key>com.apple.application-identifier</key>
     <string>R8G3Q53T4G.com.eeriegoesd.storeassetstudio</string>
     <key>com.apple.developer.team-identifier</key>
