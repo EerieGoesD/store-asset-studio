@@ -23,3 +23,12 @@ devcert.pfx
 sas-build.log
 vsbuildtools-install.log
 msix-dist/
+
+# Apple signing files (never in git)
+src-tauri/embedded.provisionprofile
+*.provisionprofile
+*.mobileprovision
+*.p8
+*.p12
+*.pem
+.env

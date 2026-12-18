@@ -8,32 +8,11 @@
 <meta name="author" content="EERIE" />
 <link rel="icon" type="image/png" href="favicon.png" />
 
+<script src="theme.js"></script>
+<link rel="stylesheet" href="shell.css" />
 <!-- Local, offline assets (no CDN) -->
 <script src="jszip.min.js"></script>
 <style>
-  :root {
-    --bg: #0a0a0c;
-    --surface: #111114;
-    --surface2: #18181c;
-    --border: #2a2a31;
-    --tick-border: #6b6b78;
-    /* One accent. Filled controls carry white text on --accent (5.6:1) and
-       darken to --accent-h on hover; --accent2 is the same brick lifted for
-       text on the dark surfaces (6:1 or better). */
-    --accent: #b4432a;
-    --accent-h: #a63d26;
-    --accent2: #e07a5f;
-    --accent-tint: rgba(180,67,42,0.12);
-    --text: #d4d4d8;
-    --muted: #9b9ba6;
-    --danger: #ef4444;
-    --radius: 8px;
-    /* One family for everything; --mono is kept as a name so older rules
-       still resolve, and points at the same face. */
-    --sans: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
-    --mono: var(--sans);
-  }
-
   * { box-sizing: border-box; margin: 0; padding: 0; }
 
   body {
@@ -45,41 +24,6 @@
     display: flex;
     flex-direction: column;
     overflow: hidden;
-  }
-
-  header {
-    flex: 0 0 auto;
-    position: relative;
-    z-index: 10;
-    padding: 14px 24px;
-    border-bottom: 1px solid var(--border);
-    background: var(--surface);
-  }
-
-  .header-inner {
-    display: flex;
-    align-items: center;
-    gap: 13px;
-  }
-
-  .app-logo {
-    width: 38px; height: 38px;
-    border-radius: var(--radius);
-    flex-shrink: 0;
-  }
-
-  h1 {
-    font-size: 19px;
-    font-weight: 700;
-    line-height: 1.15;
-    color: var(--text);
-  }
-
-  .subtitle {
-    color: var(--muted);
-    font-size: 13px;
-    line-height: 1.4;
-    margin-top: 2px;
   }
 
   main {
@@ -137,26 +81,6 @@
     font-weight: 600;
     color: var(--muted);
     margin-bottom: 8px;
-  }
-
-  .app-footer {
-    flex: 0 0 auto;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-wrap: nowrap;
-    gap: 12px;
-    white-space: nowrap;
-    padding: 9px 16px;
-    border-top: 1px solid var(--border);
-    background: var(--surface);
-    font-family: var(--sans);
-    font-size: 13px;
-    font-weight: 500;
-    letter-spacing: 0.2px;
-    color: var(--muted);
-    position: relative;
-    z-index: 1;
   }
 
   .step {
@@ -789,30 +713,6 @@
   }
   .privacy-modal .close-priv:hover { border-color: var(--tick-border); color: var(--text); }
 
-  /* ── Tab bar ─────────────────────────────────────────────── */
-  .tabs {
-    display: flex;
-    gap: 4px;
-    margin-top: 12px;
-  }
-  .tab {
-    font-family: var(--sans);
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--muted);
-    background: transparent;
-    border: 1px solid transparent;
-    border-radius: var(--radius);
-    padding: 7px 14px;
-    cursor: pointer;
-    transition: color 0.15s, background 0.15s;
-  }
-  .tab:hover { color: var(--text); }
-  .tab.active {
-    color: var(--text);
-    background: var(--accent-tint);
-    border-color: var(--accent);
-  }
   main.view-hidden { display: none; }
 
   /* ── Screenshot generator ────────────────────────────────── */
@@ -918,8 +818,8 @@
   .side-foot .toggle-option { margin-top: 10px; }
 
   /* Choices side by side at equal widths; the chosen one is filled. */
-  .seg { display: flex; gap: 6px; }
-  .seg button {
+  .opt-seg { display: flex; gap: 6px; }
+  .opt-seg button {
     flex: 1 1 0;
     min-width: 0;
     height: 32px;
@@ -934,9 +834,9 @@
     white-space: nowrap;
     transition: background 0.15s, border-color 0.15s;
   }
-  .seg button:hover { border-color: var(--tick-border); }
-  .seg button.active { color: #fff; background: var(--accent); border-color: var(--accent); }
-  .seg button.active:hover { background: var(--accent-h); }
+  .opt-seg button:hover { border-color: var(--tick-border); }
+  .opt-seg button.active { color: #fff; background: var(--accent); border-color: var(--accent); }
+  .opt-seg button.active:hover { background: var(--accent-h); }
 
   .size-select {
     width: 100%;
@@ -1080,17 +980,34 @@
 </head>
 <body>
 
-<header>
-  <div class="header-inner">
-    <img class="app-logo" src="favicon.png" alt="" />
-    <div>
-      <h1>Store Asset Studio</h1>
-      <p class="subtitle" id="headerSubtitle">Generate every platform's app icons and store assets from one image.</p>
+<div id="app">
+<!-- Mac App Store build only: until the app is bought, the one place to buy it
+     (app-related/apple/free_trial_model.txt). -->
+<div class="trial-bar" id="trialBar" hidden>
+  <span class="trial-text" id="trialText"></span>
+  <button class="btn btn-accent" id="trialBuy" type="button"></button>
+</div>
+
+<header class="header" id="header">
+  <div class="header-in">
+    <div class="tb-title">
+      <h1 class="board-name" id="screenTitle">Assets Generator</h1>
+      <div class="board-meta" id="headerSubtitle">Every platform's app icons and store assets from one image</div>
     </div>
-  </div>
-  <div class="tabs">
-    <button class="tab active" id="tabAssets" onclick="switchTab('assets')">Assets Generator</button>
-    <button class="tab" id="tabShots" onclick="switchTab('shots')">Screenshot Generator</button>
+    <div class="tb-view">
+      <div class="seg glass" id="modeSeg" role="tablist" aria-label="Screen" style="--i:0">
+        <button class="seg-btn" id="tabAssets" type="button" role="tab" aria-selected="true" onclick="switchTab('assets')">Assets Generator</button>
+        <button class="seg-btn" id="tabShots" type="button" role="tab" aria-selected="false" onclick="switchTab('shots')">Screenshot Generator</button>
+      </div>
+    </div>
+    <div class="header-actions">
+      <div class="tool-group glass">
+        <button id="themeToggle" class="round-btn" type="button" title="Switch to light theme" aria-label="Switch theme"></button>
+        <button id="settingsBtn" class="round-btn" type="button" title="Settings" aria-label="Settings">
+          <svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+      </div>
+    </div>
   </div>
 </header>
 
@@ -1334,7 +1251,7 @@
 
       <div class="side-sec">
         <div class="block-title">Canvas size</div>
-        <div class="seg" id="storeSeg">
+        <div class="opt-seg" id="storeSeg">
           <button id="storeApple" onclick="setShotStore('apple')">Apple App Store</button>
           <button id="storeMicrosoft" onclick="setShotStore('microsoft')">Microsoft Store</button>
         </div>
@@ -1359,7 +1276,7 @@
 
       <div class="side-sec">
         <div class="block-title">Scaling</div>
-        <div class="seg">
+        <div class="opt-seg">
           <button id="toggleShotPad" class="active" onclick="setShotFit('pad')">Pad</button>
           <button id="toggleShotFit" onclick="setShotFit('fit')">Scale up</button>
           <button id="toggleShotCrop" onclick="setShotFit('crop')">Crop</button>
@@ -1416,17 +1333,71 @@
   </div>
 </div>
 
-<footer class="app-footer">
-  <span>Made by <a href="#" onclick="openExternal(event,'https://eeriegoesd.com')" style="color:var(--accent);text-decoration:none;font-weight:700;">EERIE</a></span>
-  <span style="color:var(--border)">|</span>
-  <a href="#" onclick="openExternal(event,'https://buymeacoffee.com/eeriegoesd')" style="color:#ffd60a;text-decoration:none;font-weight:700;">Support This Project</a>
-  <span style="color:var(--border)">|</span>
-  <a href="#" onclick="openExternal(event,'https://github.com/EerieGoesD/visual-assets-generator/discussions')" style="color:var(--muted);text-decoration:none;font-weight:600;">Feedback</a>
-  <span style="color:var(--border)">|</span>
-  <a href="#" onclick="openExternal(event,'https://github.com/EerieGoesD/visual-assets-generator/issues/new?template=bug-report.md')" style="color:var(--muted);text-decoration:none;font-weight:600;">Report Issue</a>
-  <span style="color:var(--border)">|</span>
-  <a href="#" onclick="openExternal(event,'https://github.com/EerieGoesD/visual-assets-generator/issues/new?template=feature-request.md')" style="color:var(--muted);text-decoration:none;font-weight:600;">Suggest Feature</a>
+<footer class="footer">
+  <span class="brand-sub" id="brandSub"></span>
+  <nav class="footer-links" aria-label="Links">
+    <a class="flink flink-eerie" href="#" data-url="https://eeriegoesd.com">Made by EERIE</a>
+    <a class="flink" href="#" data-url="https://support.eeriegoesd.com/report-issue/store-asset-studio">Report Issue</a>
+    <a class="flink" href="#" data-url="https://support.eeriegoesd.com/community/store-asset-studio">Discussions</a>
+    <a class="flink" href="#" data-url="https://support.eeriegoesd.com/suggest-feature/store-asset-studio">Feature Request</a>
+    <a class="flink flink-coffee" href="#" id="coffeeLink" data-url="https://buymeacoffee.com/eeriegoesd">Support This Project</a>
+  </nav>
 </footer>
+</div>
+
+<!-- Settings -->
+<div class="scrim" id="settingsScrim" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="sheet-head">
+      <div class="sheet-titles">
+        <h2 id="settingsTitle">Settings</h2>
+        <p>Changes apply straight away.</p>
+      </div>
+      <div class="head-acts">
+        <button class="sheet-close" type="button" id="settingsClose" aria-label="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg>
+        </button>
+      </div>
+    </div>
+    <h3 class="sec">Display</h3>
+    <div class="group">
+      <label class="row">
+        <span class="row-text">
+          <span class="row-label">Show app usage</span>
+          <span class="row-desc">How much this app is using, shown at the bottom of the window.</span>
+        </span>
+        <input type="checkbox" class="switch" id="metricsSwitch" />
+      </label>
+    </div>
+    <h3 class="sec">About</h3>
+    <div class="group">
+      <div class="row static">
+        <span class="row-text">
+          <span class="row-label">Store Asset Studio</span>
+          <span class="row-desc">Turns one picture into every app icon and store picture, and fits screenshots onto the sizes each store accepts. Everything runs on this computer, with no account and no internet.</span>
+        </span>
+      </div>
+    </div>
+    <div class="sheet-actions" id="settingsActions">
+      <button class="btn" type="button" id="setRestore" hidden>Restore Purchases</button>
+      <div class="spacer" id="setRestoreGap" hidden></div>
+      <button class="btn btn-accent" type="button" id="settingsDone">Done</button>
+    </div>
+  </div>
+</div>
+
+<!-- Alert: a message and OK -->
+<div class="scrim alert-scrim" id="alertScrim" hidden>
+  <div class="dialog" role="alertdialog" aria-modal="true" aria-describedby="alertText">
+    <p class="alert-text" id="alertText"></p>
+    <div class="dialog-actions one">
+      <button class="btn btn-accent" type="button" id="alertOk">OK</button>
+    </div>
+  </div>
+</div>
+
+<!-- The purchase page (Mac App Store build; app-related/apple/paywall_layout.txt) -->
+<div class="buy-page" id="buyPage" role="dialog" aria-modal="true" aria-labelledby="buyTitle" hidden></div>
 
 <!-- Output Log popup -->
 <div class="privacy-overlay" id="logOverlay" onclick="if(event.target===this)closeLog()">
@@ -3320,6 +3291,8 @@ async function buildIcns(src) {
 // ─────────────────────────────────────────────
 
 async function generate() {
+  // Mac App Store build: nothing is saved once the free trial has ended (shell.js).
+  if (window.sasHasAccess && !window.sasHasAccess()) return;
   const btn = document.getElementById('generateBtn');
 
   btn.classList.add('loading');
@@ -3471,16 +3444,19 @@ async function generate() {
 // ─────────────────────────────────────────────
 
 const SUBTITLES = {
-  assets: "Generate every platform's app icons and store assets from one image.",
-  shots:  "Pad screenshots onto an App Store canvas size, in bulk."
+  assets: "Every platform's app icons and store assets from one image",
+  shots:  "Screenshots fitted onto each store's sizes, in bulk"
 };
+const TITLES = { assets: "Assets Generator", shots: "Screenshot Generator" };
 
 function switchTab(name) {
   const onShots = name === 'shots';
   document.getElementById('viewAssets').classList.toggle('view-hidden', onShots);
   document.getElementById('viewShots').classList.toggle('view-hidden', !onShots);
-  document.getElementById('tabAssets').classList.toggle('active', !onShots);
-  document.getElementById('tabShots').classList.toggle('active', onShots);
+  document.getElementById('tabAssets').setAttribute('aria-selected', String(!onShots));
+  document.getElementById('tabShots').setAttribute('aria-selected', String(onShots));
+  document.getElementById('modeSeg').style.setProperty('--i', onShots ? 1 : 0);
+  document.getElementById('screenTitle').textContent = TITLES[name];
   document.getElementById('headerSubtitle').textContent = SUBTITLES[name];
 }
 
@@ -3800,6 +3776,8 @@ function shotOutputName(shot, index) {
 }
 
 async function generateShots() {
+  // Mac App Store build: nothing is saved once the free trial has ended (shell.js).
+  if (window.sasHasAccess && !window.sasHasAccess()) return;
   if (shots.length === 0) return;
   const btn = document.getElementById('shotGenerateBtn');
   btn.disabled = true;
@@ -3901,6 +3879,7 @@ function initShots() {
 
 init();
 </script>
+<script src="shell.js"></script>
 
 </body>
 </html>

@@ -11,11 +11,9 @@
     <key>com.apple.security.files.user-selected.read-write</key>
     <true/>
 
-    <!-- Replace TEAMID with your Apple Developer Team ID (App Store Connect >
-         Membership). The identifier must match the app's bundle id. -->
     <key>com.apple.application-identifier</key>
-    <string>TEAMID.com.eeriegoesd.storeassetstudio</string>
+    <string>R8G3Q53T4G.com.eeriegoesd.storeassetstudio</string>
     <key>com.apple.developer.team-identifier</key>
-    <string>TEAMID</string>
+    <string>R8G3Q53T4G</string>
 </dict>
 </plist>
